@@ -2,11 +2,15 @@
 
 A small Python implementation of a persistent min-heap priority queue.
 
-The queue stores items in JSON format, so data survives after the program exits. When a new `priorityQueue` object is created, it automatically loads the existing JSON data, rebuilds the heap with `_heapify_all()`, and continues preserving priority order.
+This project builds a job queue where the job with the lowest priority value is executed first. I implemented a min-heap so the next job to run is always the most urgent one. When two jobs have the same priority, the tie is resolved by the smaller item ID, meaning the lower ID job is processed first.
+
+The queue stores items in JSON format, so data survives after the program exits. When a new `priorityQueue` object is created, it automatically loads the existing JSON data, rebuilds the heap with `_heapify_all()`, and continues preserving the correct job execution order.
 
 ## Features
 
-- Min-heap priority queue implementation
+- Min-heap job scheduling implementation
+- Jobs with the lowest priority execute first
+- Equal-priority jobs are resolved by the lower ID
 - Persistent storage using a JSON file
 - Automatic loading from storage on object creation
 - Automatic saving after insert, extract, delete, and update operations
@@ -44,9 +48,9 @@ class priorityItem:
   priority: int
 ```
 
-The queue is implemented as a min-heap. Items with lower `priority` values are treated as more important and are returned first by `peek()` and `extract_min()`.
+The queue is implemented as a min-heap for job execution. Jobs with lower `priority` values are treated as more urgent, so they are returned first by `peek()` and `extract_min()`.
 
-If two items have the same priority, the item with the lower `id` comes first. This means equal-priority items are processed in insertion order for min extraction.
+If two jobs have the same priority, the job with the lower `id` comes first. This acts as the tie-breaker and ensures that equal-priority jobs are executed in ID order.
 
 The queue stores data in JSON like this:
 
@@ -139,7 +143,7 @@ Raises `IndexError` if the queue is empty.
 
 ### `extract_min()`
 
-Removes and returns the item with the lowest priority value.
+Removes and returns the next job to execute, which is the item with the lowest priority value. If multiple jobs share the same priority, the lower ID job is selected first.
 
 ```python
 item = pq.extract_min()
